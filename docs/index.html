@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FreeField — Open-Source BYOK AI Video & Anime Studio</title>
+    <style>
+      :root {
+        --bg: #06070a;
+        --panel: #0d1017;
+        --line: #232a3d;
+        --ink: #f4f6fb;
+        --muted: #98a4be;
+        --lime: #c8ff00;
+        --cyan: #00e5ff;
+        --violet: #b26bff;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+        background:
+          radial-gradient(60% 45% at 20% 0%, rgba(200,255,0,0.12), transparent 65%),
+          radial-gradient(50% 40% at 85% 10%, rgba(0,229,255,0.12), transparent 65%),
+          radial-gradient(55% 45% at 70% 100%, rgba(178,107,255,0.12), transparent 70%),
+          var(--bg);
+        color: var(--ink);
+        min-height: 100vh;
+        line-height: 1.5;
+      }
+      .wrap { max-width: 980px; margin: 0 auto; padding: 64px 24px 80px; }
+      .badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        border: 1px solid rgba(200,255,0,0.4);
+        background: rgba(200,255,0,0.1);
+        color: var(--lime);
+      }
+      h1 {
+        font-size: clamp(2.4rem, 5vw, 4rem);
+        line-height: 1.05;
+        margin: 18px 0 16px;
+        letter-spacing: -0.03em;
+      }
+      .grad {
+        background: linear-gradient(90deg, var(--lime), var(--cyan), var(--violet));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      p.lead { color: var(--muted); font-size: 1.125rem; max-width: 640px; margin: 0 0 28px; }
+      .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 48px; }
+      a.btn {
+        text-decoration: none;
+        padding: 12px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      a.primary { background: var(--lime); color: #090d00; box-shadow: 0 0 24px rgba(200,255,0,0.28); }
+      a.secondary { border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 40px; }
+      .card {
+        background: rgba(13,16,23,0.85);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px;
+      }
+      .card h3 { margin: 0 0 6px; font-size: 15px; }
+      .card p { margin: 0; color: var(--muted); font-size: 13px; }
+      pre {
+        background: #0b0e15;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 18px;
+        overflow-x: auto;
+        font-size: 13px;
+        color: var(--cyan);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <span class="badge">BYOK &middot; Local-First &middot; Open Source</span>
+      <h1>The <span class="grad">FreeField</span> Studio<br />for AI Video &amp; Anime.</h1>
+      <p class="lead">
+        Bring your own API keys for fal, Google Veo, Replicate, and OpenAI. Compose multi-shot
+        cinema timelines, generate 5-angle anime character sheets, and keep every file and key on
+        your own machine.
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/Verstige/freefield">View on GitHub</a>
+        <a class="btn secondary" href="#quickstart">Quick Start</a>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h3>Create Deck</h3>
+          <p>33 models across 5 providers with optical camera presets, seed sweeps, and prompt enhancement.</p>
+        </div>
+        <div class="card">
+          <h3>Cinema Studio</h3>
+          <p>Multi-shot storyboards rendered into keyframes and clips, stitched locally with ffmpeg.</p>
+        </div>
+        <div class="card">
+          <h3>Anime Lab</h3>
+          <p>10 curated anime presets and consistent 5-angle character sheets built from one identity.</p>
+        </div>
+        <div class="card">
+          <h3>Local Key Vault</h3>
+          <p>Keys stay in macOS Keychain (or 0600 fallback) and never leave your machine except to their provider.</p>
+        </div>
+      </div>
+      <h2 id="quickstart">Quick Start</h2>
+      <pre>git clone https://github.com/Verstige/freefield.git
+cd freefield
+npm install
+npm run dev:web   # opens http://localhost:4321</pre>
+    </main>
+  </body>
+</html>

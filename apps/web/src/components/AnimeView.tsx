@@ -167,6 +167,26 @@ export function AnimeView({ models }: { models: readonly ModelDescriptor[] }) {
                 placeholder="short silver hair, amber eyes, a long charcoal coat, a chipped brass ring"
                 className="font-mono text-xs leading-relaxed"
               />
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {['Three-Quarter', 'Side Profile', 'Action Pose', 'Close-Up', 'Smirk', 'Rim Light', 'Windy Hair'].map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() =>
+                      setDescription((current) =>
+                        current.trim()
+                          ? current.includes(tag.toLowerCase())
+                            ? current
+                            : `${current.trim()}, ${tag.toLowerCase()}`
+                          : tag.toLowerCase(),
+                      )
+                    }
+                    className="rounded-full border border-violet/35 bg-violet/10 px-2 py-0.5 font-mono text-[10px] text-violet transition-colors hover:bg-violet/20"
+                  >
+                    + {tag}
+                  </button>
+                ))}
+              </div>
             </Field>
             <Field label="Negative descriptor">
               <input

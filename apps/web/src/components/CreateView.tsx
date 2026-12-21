@@ -10,6 +10,7 @@ import type {
 } from '@freefield/core';
 
 import { ApiError, api, artifactFileUrl } from '@/lib/api';
+import { CameraPresets } from './CameraPresets';
 import { Icon } from './Icon';
 import { ModelPicker } from './ModelPicker';
 import {
@@ -313,15 +314,33 @@ export function CreateView({
           title="Prompt"
           subtitle={`${prompt.length} / 8000 characters`}
           actions={
-            <Toggle
-              size="sm"
-              value={intent}
-              onChange={(value) => setIntent(value as 'general' | 'anime')}
-              options={[
-                { value: 'general', label: 'General' },
-                { value: 'anime', label: 'Anime' },
-              ]}
-            />
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const base = prompt.trim() || 'a lone courier standing on a rain-soaked neon rooftop at midnight';
+                  const tag =
+                    intent === 'anime'
+                      ? `${lens} anamorphic anime key visual, crisp cel shading, dramatic rim light, vibrant neon reflections, studio quality, ${movement.replace(/_/g, ' ')}`
+                      : `shot on ${lens}, volumetric lighting, high-contrast cinema grade, ultra-detailed texture, ${movement.replace(/_/g, ' ')} camera move`;
+                  setPrompt(base.includes(lens) ? base : `${base}, ${tag}`);
+                }}
+                className="inline-flex items-center gap-1 rounded-full border border-violet/40 bg-violet/12 px-2.5 py-1 font-mono text-[10px] font-semibold text-violet transition-colors hover:bg-violet/20"
+                title="Enrich prompt with camera, lighting, and style tags"
+              >
+                <Icon name="sparkle" className="h-3 w-3" />
+                Enhance
+              </button>
+              <Toggle
+                size="sm"
+                value={intent}
+                onChange={(value) => setIntent(value as 'general' | 'anime')}
+                options={[
+                  { value: 'general', label: 'General' },
+                  { value: 'anime', label: 'Anime' },
+                ]}
+              />
+            </div>
           }
         >
           <textarea
@@ -433,6 +452,11 @@ export function CreateView({
         </div>
 
         <Panel title="Camera" subtitle={model?.capabilities.supportsCameraControl ? undefined : 'not supported by this model'}>
+          {model?.capabilities.supportsCameraControl ? (
+            <div className="mb-3">
+              <CameraPresets value={movement} onChange={setMovement} />
+            </div>
+          ) : null}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <Field label="Movement">
               <select
