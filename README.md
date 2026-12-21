@@ -1,71 +1,99 @@
-# FreeField
+<div align="center">
 
-A bring-your-own-key studio for AI video, imagery and anime.
+<img src="docs/freefield-banner.jpg" alt="FreeField Studio — Open-Source BYOK AI Video and Anime Studio" width="100%" />
 
-FreeField is the open-source answer to closed creative platforms like Higgsfield. It does not sell you
-generation credits and it does not hold your API keys. You add a key for whichever provider you already
-pay for, and FreeField turns that into a working studio: a composer for single shots, a multi-shot
-Cinema mode, an anime pipeline with character sheets, a library that keeps the provenance of every file,
-and an MCP server so an agent can drive all of it.
+# FreeField Studio
 
-Every key stays on your machine. On macOS it goes into the Keychain. Everywhere else it goes into a
-`0600` file inside your data directory. Nothing is proxied through a FreeField server because there is
-no FreeField server.
+**The open-source, local-first BYOK studio for AI video, imagery, and anime.**
 
-## What is in the box
+No subscriptions. No generation credits. No proxy servers. Bring your own API keys for **fal.ai**, **Google Veo**, **Replicate**, and **OpenAI** — and keep every file, character sheet, and key on your own machine.
 
-| Surface | Where | What it does |
-| --- | --- | --- |
-| Web studio | `apps/web` | The full UI. Composer, Cinema, Anime, Library, Keys. |
-| CLI | `packages/cli` | `freefield` — the same engine from a terminal, with `--json` for scripts. |
-| MCP server | `packages/mcp` | 21 tools so an agent can generate, poll and assemble video. |
-| Core | `packages/core` | Domain, provider adapters, workflows. No UI, no framework. |
+[![License: MIT](https://img.shields.io/badge/license-MIT-c8ff00.svg?style=flat-square&labelColor=0d1017)](https://github.com/Verstige/freefield)
+[![Local-First](https://img.shields.io/badge/privacy-local--first-00e5ff.svg?style=flat-square&labelColor=0d1017)](#where-your-data-lives)
+[![BYOK](https://img.shields.io/badge/keys-BYOK%20Vault-b26bff.svg?style=flat-square&labelColor=0d1017)](#providers)
+[![MCP Server](https://img.shields.io/badge/agents-MCP%20Ready-2ee69a.svg?style=flat-square&labelColor=0d1017)](#the-mcp-server)
 
-## Providers
+[Quick Start](#quick-start) · [Features](#features) · [Providers](#providers) · [CLI & MCP](#the-cli) · [Docs](#documentation)
 
-Four real adapters ship in the box. Add a key for the ones you use; the rest stay dark.
+</div>
 
-| Provider | Models | Video | Images | Notes |
-| --- | --- | --- | --- | --- |
-| `fal.ai` | Kling 2.1, Veo 3, WAN 2.2, Seedance 1.0, MiniMax Video 01, LTX, Flux, Nano Banana, Seedream 4, Qwen Image, Recraft V3, FLUX+LoRA, Sync Lipsync | yes | yes | The widest catalogue. Best anime coverage. |
-| `Replicate` | Flux Schnell/Dev, MiniMax Video 01, Seedance 1.0 Pro | yes | yes | Good when you already run Replicate. |
-| `Google` | Veo 3 / 3.0 / 3.1, Nano Banana Pro, Nano Banana | yes | yes | Native audio on Veo. |
-| `OpenAI` | GPT Image 2.6 (Sunburst, Flare) | **no** | yes | OpenAI retired the Videos API and Sora on 24 September 2026, so OpenAI is an image-only provider here. |
-| `mock` | Local Studio Image, Local Studio Video | yes | yes | No key, no network. Renders a placeholder so the whole pipeline is demonstrable offline. |
+---
 
-Model ids come from `packages/core/src/providers/catalog.ts`. Each entry carries its real capabilities —
-which operations it supports, how many reference images it takes and in which roles, which durations and
-frame ratios it accepts, whether it takes a negative prompt or a seed — and FreeField uses those facts to
-choose a model automatically or to explain exactly why a request could not be served.
+## Why FreeField?
 
-## Quick start
+Closed AI video platforms lock you into proprietary credit bundles, upload your references to their servers, and hide which model actually ran. **FreeField** flips the model:
+
+- **Bring Your Own Keys (BYOK):** Plug in the provider keys you already pay for. On macOS, secrets live in the **Keychain**; everywhere else, in an owner-only (`0600`) file inside `~/.freefield/`.
+- **Zero Silent Fallbacks:** If you ask for a model and its key is missing, FreeField refuses cleanly and tells you *why* and how to fix it — never quietly swapping in a different model.
+- **Built for Video & Anime First:** Not a generic prompt box. Multi-shot **Cinema Studio**, **10 anime style presets**, **5-angle character sheets**, visual camera presets, and prompt enhancement are built right into the core.
+- **Full Provenance:** Every generated PNG/MP4 records the provider, model, prompt, seed, parameters, and SHA-256 hash so you can reproduce or audit any shot.
+
+---
+
+## Quick Start
 
 ```bash
-git clone https://github.com/jstaysmooth/freefield
+git clone https://github.com/Verstige/freefield.git
 cd freefield
 npm install
 npm run build
+npm run dev:web
 ```
 
-### The web studio
+Open **`http://localhost:4321`** in your browser.
 
-```bash
-npm run dev:web      # http://localhost:4321
-```
+1. Visit **Keys** to add a `fal.ai`, `Google`, `Replicate`, or `OpenAI` key (or run in **Local Preview Mode** with zero keys).
+2. Open **Create**, type a prompt (or click **Enhance**), pick a camera preset, and hit **Generate**.
+3. Press **`⌘K`** anywhere in the studio to jump between workspaces with the command palette.
 
-Open **Keys**, paste a fal.ai or Replicate key, and the models for that provider light up. Open **Create**,
-type a prompt, press Generate. Without any key you still get a real file from the local provider.
+---
 
-### The CLI
+## What Is in the Box
+
+| Surface | Path | Description |
+| --- | --- | --- |
+| **Web Studio** | `apps/web` | Electric Obsidian dark-mode UI — Create, Cinema, Anime, Library, Keys, `⌘K` Command Palette |
+| **CLI** | `packages/cli` | `freefield` command-line engine with `--json` output for scripting |
+| **MCP Server** | `packages/mcp` | Agent-ready server exposing generation, polling, character sheets, and assembly tools |
+| **Core Engine** | `packages/core` | Pure TypeScript domain, model catalog, BYOK vault, and provider adapters |
+
+---
+
+## Features
+
+- **Create Deck:** Unified composer for image and video with automatic capability-based model selection, visual camera move cards (`Static Hold`, `Dolly In`, `Orbit Left`, `Whip Pan`, `Crane Up`, `Handheld`), one-click **Enhance** prompt enrichment, negative prompts, references, and seed control.
+- **Cinema Studio:** Choreograph a multi-shot storyboard where each shot generates a keyframe and animates from it for cross-cut consistency. Click **Assemble** to stitch the final master clip with `ffmpeg`.
+- **Anime Lab:** 10 curated anime presets (shonen hero, shoujo sparkle, cyberpunk neon, 90s cel, sumi ink, mecha, isekai, and more), 5-angle **character sheets**, and quick pose/expression chips.
+- **Library & Provenance:** Every file created by the studio with SHA-256 checksums, prompt metadata, and one-click reuse as a reference image.
+- **Budget Guardrail & Onboarding:** Local spend tracking pill in the header and a guided setup banner when running without stored keys.
+- **Ads Campaigns:** Turn a product description and reference image into a batch of ad variants ready to compare side by side.
+
+---
+
+## Providers
+
+| Provider | Highlight Models | Video | Images | Notes |
+| --- | --- | :---: | :---: | --- |
+| **fal.ai** | Kling 2.1, Veo 3, WAN 2.2, Seedance 1.0, MiniMax Video 01, LTX, Flux, Nano Banana, Seedream 4, Qwen Image, Recraft V3, Sync Lipsync | Yes | Yes | Widest catalogue & best anime coverage |
+| **Replicate** | Flux Schnell/Dev, MiniMax Video 01, Seedance 1.0 Pro | Yes | Yes | Great if you already use Replicate |
+| **Google** | Veo 3 / 3.0 / 3.1, Nano Banana Pro, Nano Banana | Yes | Yes | Native audio support on Veo |
+| **OpenAI** | GPT Image 2.6 (Sunburst, Flare) | No | Yes | Image-only (Videos API / Sora retired Sept 2026) |
+| **Local (`mock`)** | Local Studio Image, Local Studio Video | Yes | Yes | Zero key, zero network — offline preview mode |
+
+---
+
+## The CLI
 
 ```bash
 npm run cli -- models --anime
 npm run cli -- keys set fal
-npm run cli -- generate --prompt "a lone swordsman on a rain-soaked rooftop" --intent anime --wait
+npm run cli -- generate --prompt "a lone courier on a rain-soaked neon rooftop" --intent anime --wait
 npm run cli -- stats
 ```
 
-### The MCP server
+## The MCP Server
+
+Add FreeField to your agent's MCP configuration:
 
 ```json
 {
@@ -78,97 +106,34 @@ npm run cli -- stats
 }
 ```
 
-Point your agent at it and it can list the catalogue, run a generation, watch the job, build a character
-sheet and assemble a multi-shot project into one clip.
+Your agent can list models, run generations, poll jobs, build character sheets, and assemble multi-shot films automatically.
 
-## The studio features
+---
 
-### Create
+## Where Your Data Lives
 
-One composer for images and video. Prompt, negative prompt, reference images, duration, frame ratio,
-resolution, seed, and a camera block (movement, lens, framing). Model selection is automatic by default:
-FreeField scores every model in the catalogue against what your request actually needs. Pick a model by
-hand when you want to.
+Everything stays under `~/.freefield` by default (override with `FREEFIELD_DATA_DIR`):
 
-Every artifact keeps its provenance — provider, model, prompt, seed, duration, the parameters that were
-sent, and an evidence trail. Open an artifact later and you can see exactly how it was made.
-
-### Cinema Studio
-
-A shot list that becomes a film. Each shot gets a keyframe image and then an image-to-video clip from
-that keyframe, so the character stays the same character across cuts. Shots carry their own camera
-direction. When the shots are rendered, **Assemble** stitches them into one file with ffmpeg.
-
-### Anime
-
-This is the part FreeField is built around, not a checkbox on someone else's model list.
-
-- **Ten style presets** — shonen hero, shoujo sparkle, painterly pastoral, cyberpunk neon, 90s cel, sumi
-  ink, chibi, hardline mecha, isekai fantasy, studio true-toon. Each carries a prompt fragment, a negative
-  fragment, a palette and the models that serve it best. A preset is composed into your prompt rather than
-  sent as a magic parameter, so it works on any provider.
-- **Character sheets** — give FreeField a description and it renders five angles (front, three-quarter,
-  profile, back, expression) in one style. Those views become the reference set for every later scene, so
-  your character stays recognisable.
-- **Anime intent** — one toggle biases automatic model selection toward anime-tuned catalogues: FLUX with
-  LoRA, Qwen Image, Seedream 4, WAN, Kling, Nano Banana Pro.
-
-### Characters
-
-A reusable identity, the same idea as a Soul ID. A character holds a name, a description, a kind, a style
-and a set of reference artifacts. Any generation can take a character as a reference.
-
-### Ads
-
-Product to campaign, the way a brand team would want it. Give the studio a product description and one or
-more product images, then write the hooks — one line per variant, each with an optional angle.
-
-```
-freefield ads create --name "Sneaker launch" \
-  --product "a matte black running shoe with a single orange stripe" \
-  --variant "the shoe that survived the marathon --lifestyle" \
-  --variant "three seconds to get dressed --problem solution"
-freefield ads render <id>
-```
-
-Each variant renders its own product shot and, in video mode, its own clip from that shot. The variants sit
-side by side in the campaign so you can compare them.
-
-### Library
-
-Everything the studio has produced, newest first, with its provenance. Any artifact can be fed back in as a
-reference for a new job.
-
-### Keys
-
-Each provider, whether a key is stored, the redacted hint, and buttons to set, validate and remove. The
-status strip at the bottom shows the data directory and the number of stored keys, because the whole point
-is that the key never leaves the machine.
-
-## Where your data lives
-
-`~/.freefield` by default, or `FREEFIELD_DATA_DIR` to move it.
-
-```
+```text
 ~/.freefield/
-  credentials.json      provider, timestamp, redacted hint. Never a secret.
+  credentials.json      provider, timestamp, and redacted hint (never raw keys)
   jobs/                 one JSON file per job
-  artifacts/            the produced images and video
-  artifact-meta/        provenance and evidence per artifact
-  characters/           reusable identities
-  projects/             shot lists and rendered shots
+  artifacts/            produced PNG and MP4 files
+  artifact-meta/        provenance, parameters, and evidence chain
+  characters/           reusable identities and sheets
+  projects/             multi-shot Cinema projects
 ```
 
-Secrets go to the macOS Keychain under the service `freefield`. On other platforms they go to
-`secrets.json` inside the data directory with owner-only permissions. Set `FREEFIELD_KEYSTORE=file` to
-force the file store, or `FREEFIELD_KEYSTORE=keychain` to force the Keychain.
+On macOS, raw API keys are stored in the **Keychain** under the service `freefield`. Elsewhere, they are stored in `secrets.json` with `0600` permissions. Override with `FREEFIELD_KEYSTORE=file` or `FREEFIELD_KEYSTORE=keychain`.
+
+---
 
 ## Documentation
 
-- [docs/architecture.md](docs/architecture.md) — how the layers fit and why
-- [docs/providers.md](docs/providers.md) — what each provider supports and how to add one
-- [docs/agent.md](docs/agent.md) — the MCP tool reference
+- [docs/architecture.md](docs/architecture.md) — system architecture and layer boundaries
+- [docs/providers.md](docs/providers.md) — provider capabilities and how to add new adapters
+- [docs/agent.md](docs/agent.md) — MCP tool reference
 
-## Licence
+## License
 
-MIT.
+MIT
